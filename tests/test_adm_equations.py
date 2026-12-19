@@ -119,8 +119,12 @@ def test_e_adm_nitrogen_acid_base_rate_uses_s_in_not_s_ic():
 
     adm.e_adm_ode_sys(0, c, model)
     flux = model.info["Fluxes"][model.reactions.index("Acid Base Equilibrium (In)"), 0]
+    s_nh4_ion = model.model_parameters["K_b_nh3"] * c[model.species.index("S_IN")] / (
+        model.model_parameters["K_b_nh3"] + model.model_parameters["K_w"] / h_at_flux_calculation
+    )
+    s_nh3_eq = c[model.species.index("S_IN")] - s_nh4_ion
     expected = model.model_parameters["k_A_B_IN"] * (
-        c[model.species.index("S_nh3")]
+        s_nh3_eq
         * (model.model_parameters["K_a_IN"] + h_at_flux_calculation)
         - model.model_parameters["K_a_IN"] * c[model.species.index("S_IN")]
     )

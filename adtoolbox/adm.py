@@ -671,35 +671,39 @@ def build_adm1_stoichiometric_matrix(base_parameters: dict,
     S[species.index('S_su'), list(map(reactions.index, ['Hydrolysis carbohydrates', 'Hydrolysis of lipids', 'Uptake of sugars']))] = [1, (1-model_parameters["f_fa_li"]), - 1]
     S[species.index('S_aa'), list(map(reactions.index, ['Hydrolysis of proteins', 'Uptake of amino acids']))] = [1, -1]
     S[species.index('S_fa'), list(map(reactions.index, ['Hydrolysis of lipids', 'Uptake of LCFA']))] = [(model_parameters["f_fa_li"]), - 1]
-    Y_aa=0 if nitrogen_limited else model_parameters['Y_aa']
+    Y_su = 0 if nitrogen_limited else model_parameters['Y_su']
+    Y_aa = 0 if nitrogen_limited else model_parameters['Y_aa']
+    Y_fa = 0 if nitrogen_limited else model_parameters['Y_fa']
+    Y_c4 = 0 if nitrogen_limited else model_parameters['Y_c4']
+    Y_pro = 0 if nitrogen_limited else model_parameters['Y_pro']
+    Y_ac = 0 if nitrogen_limited else model_parameters['Y_ac']
+    Y_h2 = 0 if nitrogen_limited else model_parameters['Y_h2']
     S[species.index('S_va'), list(map(reactions.index, ['Uptake of amino acids', 'Uptake of valerate']))] = [(1-Y_aa) *
                     model_parameters['f_va_aa'], - 1]
-    Y_su=0 if nitrogen_limited else model_parameters['Y_su']
     S[species.index('S_bu'), list(map(reactions.index, ['Uptake of sugars', 'Uptake of amino acids', 'Uptake of butyrate']))] = [(1-Y_su)*model_parameters['f_bu_su'],
                        (1-Y_aa)*model_parameters["f_bu_aa"], - 1]
-    S[species.index('S_pro'), list(map(reactions.index, ['Uptake of sugars', 'Uptake of amino acids', 'Uptake of valerate', 'Uptake of propionate']))] = [(1-model_parameters["Y_su"])*model_parameters['f_pro_su'],
-                          (1-Y_aa)*model_parameters["f_pro_aa"], (1 - model_parameters['Y_c4'])*0.54, -1]
+    S[species.index('S_pro'), list(map(reactions.index, ['Uptake of sugars', 'Uptake of amino acids', 'Uptake of valerate', 'Uptake of propionate']))] = [(1-Y_su)*model_parameters['f_pro_su'],
+                          (1-Y_aa)*model_parameters["f_pro_aa"], (1 - Y_c4)*0.54, -1]
     
-    Y_fa=0 if nitrogen_limited else model_parameters['Y_fa'] 
     S[species.index('S_ac'), list(map(reactions.index, ['Uptake of sugars', 'Uptake of amino acids', 'Uptake of LCFA', 'Uptake of valerate', 'Uptake of butyrate', 'Uptake of propionate', 'Uptake of acetate']))] = [(1-Y_su)*model_parameters['f_ac_su'],
                                     (1-Y_aa) *
                                     model_parameters['f_ac_aa'],
                                     (1-Y_fa)*0.7,
-                                    (1-model_parameters['Y_c4'])*0.31,
-                                    (1-model_parameters['Y_c4'])*0.8,
-                                    (1-model_parameters['Y_pro'])*0.57,
+                                    (1-Y_c4)*0.31,
+                                    (1-Y_c4)*0.8,
+                                    (1-Y_pro)*0.57,
                                     -1]
     S[species.index('S_h2'), list(map(reactions.index, ['Uptake of sugars', 'Uptake of amino acids', 'Uptake of LCFA', 'Uptake of valerate', 'Uptake of butyrate', 'Uptake of propionate', 'Uptake of Hydrogen', 'Gas Transfer H2']))] = [(1-Y_su)*model_parameters['f_h2_su'],
                                         (1-Y_aa) *
                                         model_parameters['f_h2_aa'],
                                         (1-Y_fa)*0.3,
-                                        (1-model_parameters['Y_c4'])*0.15,
-                                        (1-model_parameters['Y_c4'])*0.2,
-                                        (1-model_parameters['Y_pro'])*0.43,
+                                        (1-Y_c4)*0.15,
+                                        (1-Y_c4)*0.2,
+                                        (1-Y_pro)*0.43,
                                         -1,
                                         -1]
-    S[species.index('S_ch4'), list(map(reactions.index, ['Uptake of acetate', 'Uptake of Hydrogen', 'Gas Transfer CH4']))] = [(1-model_parameters['Y_ac']),
-                          (1-model_parameters['Y_h2']),
+    S[species.index('S_ch4'), list(map(reactions.index, ['Uptake of acetate', 'Uptake of Hydrogen', 'Gas Transfer CH4']))] = [(1-Y_ac),
+                          (1-Y_h2),
                           -1]
     s_1 = (-1 * model_parameters['C_xc'] + model_parameters['f_sI_xc'] * model_parameters['C_sI'] + model_parameters['f_ch_xc'] * model_parameters['C_ch'] +
            model_parameters['f_pr_xc'] * model_parameters['C_pr'] + model_parameters['f_li_xc'] * model_parameters['C_li'] + model_parameters['f_xI_xc'] * model_parameters['C_xI'])
@@ -713,16 +717,16 @@ def build_adm1_stoichiometric_matrix(base_parameters: dict,
                                                                              model_parameters['f_pro_aa'] * model_parameters['C_pro'] + model_parameters['f_ac_aa'] * model_parameters['C_ac']) + Y_aa * model_parameters['C_bac'])
     s_7 = (-1 * model_parameters['C_fa'] + (1 - Y_fa) * 0.7 *
            model_parameters['C_ac'] + Y_fa * model_parameters['C_bac'])
-    s_8 = (-1 * model_parameters['C_va'] + (1 - model_parameters['Y_c4']) * 0.54 * model_parameters['C_pro'] + (
-        1 - model_parameters['Y_c4']) * 0.31 * model_parameters['C_ac'] + model_parameters['Y_c4'] * model_parameters['C_bac'])
-    s_9 = (-1 * model_parameters['C_bu'] + (1 - model_parameters['Y_c4']) * 0.8 *
-           model_parameters['C_ac'] + model_parameters['Y_c4'] * model_parameters['C_bac'])
-    s_10 = (-1 * model_parameters['C_pro'] + (1 - model_parameters['Y_pro']) * 0.57 *
-            model_parameters['C_ac'] + model_parameters['Y_pro'] * model_parameters['C_bac'])
-    s_11 = (-1 * model_parameters['C_ac'] + (1 - model_parameters['Y_ac']) *
-            model_parameters['C_ch4'] + model_parameters['Y_ac'] * model_parameters['C_bac'])
-    s_12 = ((1 - model_parameters['Y_h2']) * model_parameters['C_ch4'] +
-            model_parameters['Y_h2'] * model_parameters['C_bac'])
+    s_8 = (-1 * model_parameters['C_va'] + (1 - Y_c4) * 0.54 * model_parameters['C_pro'] + (
+        1 - Y_c4) * 0.31 * model_parameters['C_ac'] + Y_c4 * model_parameters['C_bac'])
+    s_9 = (-1 * model_parameters['C_bu'] + (1 - Y_c4) * 0.8 *
+           model_parameters['C_ac'] + Y_c4 * model_parameters['C_bac'])
+    s_10 = (-1 * model_parameters['C_pro'] + (1 - Y_pro) * 0.57 *
+            model_parameters['C_ac'] + Y_pro * model_parameters['C_bac'])
+    s_11 = (-1 * model_parameters['C_ac'] + (1 - Y_ac) *
+            model_parameters['C_ch4'] + Y_ac * model_parameters['C_bac'])
+    s_12 = ((1 - Y_h2) * model_parameters['C_ch4'] +
+            Y_h2 * model_parameters['C_bac'])
     s_13 = (-1 * model_parameters['C_bac'] + model_parameters['C_xc'])
     S[species.index('S_IC'), list(map(reactions.index, ['Disintegration', 'Hydrolysis carbohydrates', 'Hydrolysis of proteins', 'Hydrolysis of lipids', 'Uptake of sugars', 'Uptake of amino acids', 'Uptake of LCFA', 'Uptake of valerate', 'Uptake of butyrate', 'Uptake of propionate', 'Uptake of acetate', 'Uptake of Hydrogen', 'Decay of Xsu', 'Decay of Xaa', 'Decay of Xfa', 'Decay of Xc4', 'Decay of Xpro', 'Decay of Xac', 'Decay of Xh2', 'Gas Transfer CO2']))] = [-s_1, -s_2, -s_3, -s_4, -
                                                                                     s_5, -s_6, -s_7, -s_8, -s_9, -s_10, -s_11, -s_12, -s_13, -s_13, -s_13, -s_13, -s_13, -s_13, -s_13, -1]
@@ -731,11 +735,11 @@ def build_adm1_stoichiometric_matrix(base_parameters: dict,
                                                                         model_parameters['N_aa']-Y_aa *
                                                                         model_parameters['N_bac'],
                                                                         -Y_fa*model_parameters['N_bac'],
-                                                                        -model_parameters['Y_c4']*model_parameters['N_bac'],
-                                                                        -model_parameters['Y_c4']*model_parameters['N_bac'],
-                                                                        -model_parameters['Y_pro']*model_parameters['N_bac'],
-                                                                        -model_parameters['Y_ac']*model_parameters['N_bac'],
-                                                                        -model_parameters['Y_h2']*model_parameters['N_bac'],
+                                                                        -Y_c4*model_parameters['N_bac'],
+                                                                        -Y_c4*model_parameters['N_bac'],
+                                                                        -Y_pro*model_parameters['N_bac'],
+                                                                        -Y_ac*model_parameters['N_bac'],
+                                                                        -Y_h2*model_parameters['N_bac'],
                                                                         model_parameters['N_bac'] -
                                                                         model_parameters['N_xc'],
                                                                         model_parameters['N_bac'] -
@@ -757,10 +761,10 @@ def build_adm1_stoichiometric_matrix(base_parameters: dict,
     S[species.index('X_su'), list(map(reactions.index, ['Uptake of sugars', 'Decay of Xsu']))] = [Y_su, -1]
     S[species.index('X_aa'), list(map(reactions.index, ['Uptake of amino acids', 'Decay of Xaa']))] = [Y_aa, -1]
     S[species.index('X_fa'), list(map(reactions.index, ['Uptake of LCFA', 'Decay of Xfa']))] = [Y_fa, -1]
-    S[species.index('X_c4'), list(map(reactions.index, ['Uptake of valerate', 'Uptake of butyrate', 'Decay of Xc4']))] = [model_parameters['Y_c4'], model_parameters['Y_c4'], -1]
-    S[species.index('X_pro'), list(map(reactions.index, ['Uptake of propionate', 'Decay of Xpro']))] = [model_parameters['Y_pro'], -1]
-    S[species.index('X_ac'), list(map(reactions.index, ['Uptake of acetate', 'Decay of Xac']))] = [model_parameters['Y_ac'], -1]
-    S[species.index('X_h2'), list(map(reactions.index, ['Uptake of Hydrogen', 'Decay of Xh2']))] = [model_parameters['Y_h2'], -1]
+    S[species.index('X_c4'), list(map(reactions.index, ['Uptake of valerate', 'Uptake of butyrate', 'Decay of Xc4']))] = [Y_c4, Y_c4, -1]
+    S[species.index('X_pro'), list(map(reactions.index, ['Uptake of propionate', 'Decay of Xpro']))] = [Y_pro, -1]
+    S[species.index('X_ac'), list(map(reactions.index, ['Uptake of acetate', 'Decay of Xac']))] = [Y_ac, -1]
+    S[species.index('X_h2'), list(map(reactions.index, ['Uptake of Hydrogen', 'Decay of Xh2']))] = [Y_h2, -1]
     S[species.index('X_I'), reactions.index('Disintegration')] = model_parameters['f_xI_xc']
     S[species.index('S_cation'), :] = 0
     S[species.index('S_anion'), :] = 0
@@ -794,6 +798,7 @@ def adm1_ode_sys(t: float, c: np.ndarray, model:Model)-> np.ndarray:
         Returns:
             np.ndarray: The output is dCdt, the change of concentration with respect to time.
     """
+    c = np.array(c, dtype=float, copy=True)
     species_index = model.species.index
     reaction_index = model.reactions.index
 
@@ -1036,7 +1041,7 @@ def build_e_adm_stoichiometric_matrix(base_parameters: dict,
     S[list(map(species.index, ["S_ac", "S_et", "S_bu", "S_IN", "S_IC", "S_h2", "X_ac_et"])),
       reactions.index('Uptake of acetate_et')] = [-1,
                                                   model_parameters['f_et_ac'],
-                                                  (1- model_parameters['f_et_ac']-model_parameters['Y_ac']) * model_parameters['f_bu_ac'],
+                                                  (1- model_parameters['f_et_ac']-Y_ac_et) * model_parameters['f_bu_ac'],
                                                   -Y_ac_et * model_parameters['N_bac'],
                                                   f_IC_ac_et,
                                                   (1- model_parameters['f_et_ac']-Y_ac_et) * (1-model_parameters['f_bu_ac']),
@@ -1074,7 +1079,7 @@ def build_e_adm_stoichiometric_matrix(base_parameters: dict,
                                                      -Y_pro_et *  model_parameters['N_bac'],
                                                      f_IC_pro_et,
                                                      (1-model_parameters['f_et_pro']-Y_pro_et) * (1-model_parameters['f_va_pro']),
-                                                     model_parameters['Y_chain_et_pro']]
+                                                     Y_pro_et]
 
     S[list(map(species.index, ["S_pro", "S_lac", "S_va", "S_IN", "S_IC", "S_h2", "X_chain_lac"])),
         reactions.index('Uptake of propionate_lac')] = [-1,
@@ -1083,7 +1088,7 @@ def build_e_adm_stoichiometric_matrix(base_parameters: dict,
                                                         -Y_pro_lac * model_parameters['N_bac'],
                                                         f_IC_pro_lac,
                                                         (1-model_parameters['f_lac_pro']-Y_pro_lac) * (1-model_parameters['f_va_pro']),
-                                                        model_parameters['Y_chain_lac_pro']]
+                                                        Y_pro_lac]
 
     Y_bu_et=0 if nitrogen_limited else model_parameters['Y_bu_et']
     Y_bu_lac=0 if nitrogen_limited else model_parameters['Y_bu_lac']
@@ -1118,33 +1123,41 @@ def build_e_adm_stoichiometric_matrix(base_parameters: dict,
 
 
     Y_va=0 if nitrogen_limited else model_parameters['Y_va']
-                
-    S[list(map(species.index, ["S_va", "S_pro", "X_VFA_deg"])),
+    f_IC_va = -(-model_parameters['C_va'] + (1-Y_va)*model_parameters['C_pro'] + Y_va*model_parameters['C_bac'])
+    S[list(map(species.index, ["S_va", "S_pro", "X_VFA_deg", "S_IN", "S_IC"])),
         reactions.index('Uptake of valerate')] = [-1,
                                                   (1-Y_va),
                                                   Y_va,
-                                                  ]
+                                                  -Y_va * model_parameters['N_bac'],
+                                                  f_IC_va]
 
     Y_cap=0 if nitrogen_limited else model_parameters['Y_cap']
-    S[list(map(species.index, ["S_cap", "S_ac", "X_VFA_deg"])),
+    f_IC_cap = -(-model_parameters['C_cap'] + (1-Y_cap)*model_parameters['C_ac'] + Y_cap*model_parameters['C_bac'])
+    S[list(map(species.index, ["S_cap", "S_ac", "X_VFA_deg", "S_IN", "S_IC"])),
         reactions.index('Uptake of caproate')] = [-1,
                                                   (1 - Y_cap),
-                                                  Y_cap]
+                                                  Y_cap,
+                                                  -Y_cap * model_parameters['N_bac'],
+                                                  f_IC_cap]
         
     Y_bu=0 if nitrogen_limited else model_parameters['Y_bu']
-    S[list(map(species.index, ["S_bu", "S_ac", "X_VFA_deg"])),
+    f_IC_bu = -(-model_parameters['C_bu'] + (1-Y_bu)*model_parameters['C_ac'] + Y_bu*model_parameters['C_bac'])
+    S[list(map(species.index, ["S_bu", "S_ac", "X_VFA_deg", "S_IN", "S_IC"])),
         reactions.index('Uptake of butyrate')] = [-1,
                                                   (1 - Y_bu),
-                                                  Y_bu]
+                                                  Y_bu,
+                                                  -Y_bu * model_parameters['N_bac'],
+                                                  f_IC_bu]
         
         
     
+    v_liq_to_gas = base_parameters['V_liq'] / base_parameters['V_gas']
     Y_Me_ac=0 if nitrogen_limited else model_parameters["Y_Me_ac"]
     f_IC_Me_ach2 = -(model_parameters['f_ac_h2']*model_parameters['C_ac'] +
                      (1 - Y_Me_ac)*model_parameters['C_ch4'] +
                      Y_Me_ac*model_parameters['C_bac'])
     S[list(map(species.index, ["S_gas_h2", "S_ac", "S_ch4", "X_Me_ac", 'S_IC', 'S_IN'])),
-        reactions.index('Methanogenessis from acetate and h2')] = [-1,
+        reactions.index('Methanogenessis from acetate and h2')] = [-v_liq_to_gas,
                                                                    model_parameters['f_ac_h2'],
                                                                    (1 - Y_Me_ac),
                                                                    Y_Me_ac,
@@ -1156,10 +1169,10 @@ def build_e_adm_stoichiometric_matrix(base_parameters: dict,
 
     
     S[list(map(species.index, ["S_gas_h2", "S_gas_ch4", "X_Me_CO2", 'S_gas_co2',"S_IN"])),
-        reactions.index('Methanogenessis from CO2 and h2')] = [-1,
-                                                               (1 -model_parameters['f_co2_ch4']- Y_Me_CO2),
+        reactions.index('Methanogenessis from CO2 and h2')] = [-v_liq_to_gas,
+                                                               (1 -model_parameters['f_co2_ch4']- Y_Me_CO2) * v_liq_to_gas,
                                                                (Y_Me_CO2),
-                                                               model_parameters['f_co2_ch4'],
+                                                               model_parameters['f_co2_ch4'] * v_liq_to_gas,
                                                                 -Y_Me_CO2 *model_parameters['N_bac']
                                                                 ]
     
@@ -1167,20 +1180,20 @@ def build_e_adm_stoichiometric_matrix(base_parameters: dict,
     
     Y_ac_et_ox=0 if nitrogen_limited else model_parameters["Y_ac_et_ox"]
     f_IC_et_ox=-(-model_parameters['C_et'] +
-                    (1-Y_ac_et_ox)*model_parameters['C_bac']
-                    +Y_ac_et_ox*model_parameters['C_ac'])
+                    Y_ac_et_ox*model_parameters['C_bac']
+                    +(1-Y_ac_et_ox)*model_parameters['C_ac'])
 
-    S[list(map(species.index, ["S_et", "X_et","S_ac","S_IC"])),
-        reactions.index('Uptake of ethanol')] = [-1,1-Y_ac_et_ox,Y_ac_et_ox,f_IC_et_ox]
+    S[list(map(species.index, ["S_et", "S_ac", "X_et", "S_IC", "S_IN"])),
+        reactions.index('Uptake of ethanol')] = [-1, 1-Y_ac_et_ox, Y_ac_et_ox, f_IC_et_ox, -Y_ac_et_ox * model_parameters['N_bac']]
 
     
     Y_pro_lac_ox=0 if nitrogen_limited else model_parameters['Y_pro_lac_ox']
     f_IC_lac_ox=-(-model_parameters['C_lac'] +
-                (1-Y_pro_lac_ox)*model_parameters['C_bac']
-                +Y_pro_lac_ox*model_parameters['C_pro'])
+                Y_pro_lac_ox*model_parameters['C_bac']
+                +(1-Y_pro_lac_ox)*model_parameters['C_pro'])
     
-    S[list(map(species.index, ["S_lac" ,"S_pro","X_lac","S_IC"])),
-        reactions.index('Uptake of lactate')] = [-1, 1-Y_pro_lac_ox,Y_pro_lac_ox,f_IC_lac_ox]
+    S[list(map(species.index, ["S_lac", "S_pro", "X_lac", "S_IC", "S_IN"])),
+        reactions.index('Uptake of lactate')] = [-1, 1-Y_pro_lac_ox, Y_pro_lac_ox, f_IC_lac_ox, -Y_pro_lac_ox * model_parameters['N_bac']]
 
     S[list(map(species.index, ["X_su", "TSS","S_IN","S_IC"])),
         reactions.index('Decay of Xsu')] = [-1, 1,model_parameters['N_bac'],model_parameters['C_bac']]
@@ -1259,6 +1272,7 @@ def e_adm_ode_sys(t: float, c: np.ndarray, model: Model)-> np.ndarray:
         np.ndarray: The output is dCdt, the change of concentration with respect to time. 
     """
     ### Initialize the ion concentrations
+    c = np.array(c, dtype=float, copy=True)
     # if t==0:
     if t==0:
         c[model.species.index('S_va_ion')]=model.model_parameters['K_a_va']/(model.model_parameters['K_a_va']+c[model.species.index('S_H_ion')])*c[model.species.index('S_va')]
@@ -1269,11 +1283,11 @@ def e_adm_ode_sys(t: float, c: np.ndarray, model: Model)-> np.ndarray:
         c[model.species.index('S_lac_ion')]=model.model_parameters['K_a_lac']/(model.model_parameters['K_a_lac']+c[model.species.index('S_H_ion')])*c[model.species.index('S_lac')]    
         c[model.species.index('S_hco3_ion')] = c[model.species.index('S_IC')] - c[model.species.index('S_co2')]
         phi=(model.model_parameters['K_w']/c[model.species.index('S_H_ion')]-c[model.species.index('S_H_ion')])
-        c[model.species.index('S_anion')] = c[model.species.index('S_cation')]+c[model.species.index('S_nh4_ion')]-c[model.species.index('S_hco3_ion')]-(c[model.species.index('S_lac_ion')] / 88) - (c[model.species.index('S_ac_ion')] / 64) - (c[model.species.index('S_pro_ion')] /
-                                                                                                                                                                     112) - (c[model.species.index('S_bu_ion')] / 160)-(c[model.species.index('S_cap_ion')] / 230) - (c[model.species.index('S_va_ion')] / 208)-phi
+        c[model.species.index('S_anion')] = c[model.species.index('S_cation')]+c[model.species.index('S_nh4_ion')]-c[model.species.index('S_hco3_ion')]-(c[model.species.index('S_lac_ion')] / 96) - (c[model.species.index('S_ac_ion')] / 64) - (c[model.species.index('S_pro_ion')] /
+                                                                                                                                                                     112) - (c[model.species.index('S_bu_ion')] / 160)-(c[model.species.index('S_cap_ion')] / 256) - (c[model.species.index('S_va_ion')] / 208)-phi
 
     c[model.species.index('S_hco3_ion')] = model.model_parameters['K_a_co2'] * c[model.species.index('S_IC')]/(model.model_parameters['K_a_co2'] + c[model.species.index('S_H_ion')])
-    c[model.species.index('S_nh4_ion')]=  model.model_parameters['K_b_nh3'] * c[model.species.index('S_IN')]/(model.model_parameters['K_b_nh3'] + model.base_parameters['K_W'] / c[model.species.index('S_H_ion')])
+    c[model.species.index('S_nh4_ion')]=  model.model_parameters['K_b_nh3'] * c[model.species.index('S_IN')]/(model.model_parameters['K_b_nh3'] + model.model_parameters['K_w'] / c[model.species.index('S_H_ion')])
     
     c[model.species.index('S_co2')]= c[model.species.index('S_IC')] -  c[model.species.index('S_hco3_ion')]
     c[model.species.index('S_nh3')]= c[model.species.index('S_IN')] - c[model.species.index('S_nh4_ion')]
@@ -1348,29 +1362,41 @@ def e_adm_ode_sys(t: float, c: np.ndarray, model: Model)-> np.ndarray:
         (model.model_parameters['K_S_fa'] +
          c[model.species.index('S_fa')])*c[model.species.index('X_fa')]*I7
 
-    v[model.reactions.index('Uptake of acetate_et')] = model.model_parameters['k_m_ac']*c[model.species.index('S_ac')]*c[model.species.index('S_et')] / \
-        (model.model_parameters['K_S_ac']*c[model.species.index('S_ac')]+model.model_parameters['K_S_ac_et']*c[model.species.index('S_et')]+c[model.species.index('S_ac')]*c[model.species.index('S_et')]+10**-9
-         )*c[model.species.index('X_ac_et')]*I11
+    v[model.reactions.index('Uptake of acetate_et')] = model.model_parameters['k_m_ac'] * (
+        c[model.species.index('S_ac')] / (model.model_parameters['K_S_ac'] + c[model.species.index('S_ac')] + 10**-30)
+    ) * (
+        c[model.species.index('S_et')] / (model.model_parameters['K_S_ac_et'] + c[model.species.index('S_et')] + 10**-30)
+    ) * c[model.species.index('X_ac_et')] * I11
 
-    v[model.reactions.index('Uptake of acetate_lac')] = model.model_parameters['k_m_ac']*c[model.species.index('S_ac')]*c[model.species.index('S_lac')] / \
-        (model.model_parameters['K_S_ac']*c[model.species.index('S_ac')]+model.model_parameters['K_S_ac_lac']*c[model.species.index('S_lac')]+c[model.species.index('S_ac')]*c[model.species.index('S_lac')]+10**-9
-         )*c[model.species.index('X_ac_lac')]*I11
+    v[model.reactions.index('Uptake of acetate_lac')] = model.model_parameters['k_m_ac'] * (
+        c[model.species.index('S_ac')] / (model.model_parameters['K_S_ac'] + c[model.species.index('S_ac')] + 10**-30)
+    ) * (
+        c[model.species.index('S_lac')] / (model.model_parameters['K_S_ac_lac'] + c[model.species.index('S_lac')] + 10**-30)
+    ) * c[model.species.index('X_ac_lac')] * I11
 
-    v[model.reactions.index('Uptake of propionate_et')] = model.model_parameters['k_m_pro']*c[model.species.index('S_pro')]*c[model.species.index('S_et')] / \
-        (model.model_parameters['K_S_pro']*c[model.species.index('S_pro')]+model.model_parameters['K_S_pro_et']*c[model.species.index('S_et')]+c[model.species.index('S_pro')]*c[model.species.index('S_et')]+10**-9
-         )*c[model.species.index('X_chain_et')]*I10
+    v[model.reactions.index('Uptake of propionate_et')] = model.model_parameters['k_m_pro'] * (
+        c[model.species.index('S_pro')] / (model.model_parameters['K_S_pro'] + c[model.species.index('S_pro')] + 10**-30)
+    ) * (
+        c[model.species.index('S_et')] / (model.model_parameters['K_S_pro_et'] + c[model.species.index('S_et')] + 10**-30)
+    ) * c[model.species.index('X_chain_et')] * I10
 
-    v[model.reactions.index('Uptake of propionate_lac')] = model.model_parameters['k_m_pro']*c[model.species.index('S_pro')]*c[model.species.index('S_lac')] / \
-        (model.model_parameters['K_S_pro']*c[model.species.index('S_pro')]+model.model_parameters['K_S_pro_lac']*c[model.species.index('S_lac')]+c[model.species.index('S_pro')]*c[model.species.index('S_lac')]+10**-9
-         )*c[model.species.index('X_chain_lac')]*I10
+    v[model.reactions.index('Uptake of propionate_lac')] = model.model_parameters['k_m_pro'] * (
+        c[model.species.index('S_pro')] / (model.model_parameters['K_S_pro'] + c[model.species.index('S_pro')] + 10**-30)
+    ) * (
+        c[model.species.index('S_lac')] / (model.model_parameters['K_S_pro_lac'] + c[model.species.index('S_lac')] + 10**-30)
+    ) * c[model.species.index('X_chain_lac')] * I10
 
-    v[model.reactions.index('Uptake of butyrate_et')] = model.model_parameters['k_m_bu']*c[model.species.index('S_bu')]*c[model.species.index('S_et')] / \
-        (model.model_parameters['K_S_bu']*c[model.species.index('S_bu')]+model.model_parameters['K_S_bu_et']*c[model.species.index('S_et')]+c[model.species.index('S_bu')]*c[model.species.index('S_et')]+10**-9
-         )*c[model.species.index('X_chain_et')]*I14
+    v[model.reactions.index('Uptake of butyrate_et')] = model.model_parameters['k_m_bu'] * (
+        c[model.species.index('S_bu')] / (model.model_parameters['K_S_bu'] + c[model.species.index('S_bu')] + 10**-30)
+    ) * (
+        c[model.species.index('S_et')] / (model.model_parameters['K_S_bu_et'] + c[model.species.index('S_et')] + 10**-30)
+    ) * c[model.species.index('X_chain_et')] * I14
 
-    v[model.reactions.index('Uptake of butyrate_lac')] = model.model_parameters['k_m_bu']*c[model.species.index('S_bu')]*c[model.species.index('S_lac')] / \
-        (model.model_parameters['K_S_bu']*c[model.species.index('S_bu')]+model.model_parameters['K_S_bu_lac']*c[model.species.index('S_lac')]+c[model.species.index('S_bu')]*c[model.species.index('S_lac')]+10**-9
-         )*c[model.species.index('X_chain_lac')]*I14
+    v[model.reactions.index('Uptake of butyrate_lac')] = model.model_parameters['k_m_bu'] * (
+        c[model.species.index('S_bu')] / (model.model_parameters['K_S_bu'] + c[model.species.index('S_bu')] + 10**-30)
+    ) * (
+        c[model.species.index('S_lac')] / (model.model_parameters['K_S_bu_lac'] + c[model.species.index('S_lac')] + 10**-30)
+    ) * c[model.species.index('X_chain_lac')] * I14
 
     v[model.reactions.index('Uptake of valerate')] = model.model_parameters['k_m_va']*c[model.species.index('S_va')] / \
         (model.model_parameters['K_S_va']+c[model.species.index('S_va')]
@@ -1382,15 +1408,19 @@ def e_adm_ode_sys(t: float, c: np.ndarray, model: Model)-> np.ndarray:
     
     v[model.reactions.index('Uptake of butyrate')] = model.model_parameters['k_m_bu_deg']*c[model.species.index('S_bu')] / \
         (model.model_parameters['K_S_bu']+c[model.species.index('S_bu')]
-         )*c[model.species.index('X_VFA_deg')]*I13
+         )*c[model.species.index('X_VFA_deg')]*I14
 
-    v[model.reactions.index('Methanogenessis from acetate and h2')] = model.model_parameters['k_m_h2_Me_ac']*c[model.species.index('S_gas_h2')]*c[model.species.index('S_ac')] / \
-        (model.model_parameters['K_S_h2_Me_ac']*c[model.species.index('S_gas_h2')]+model.model_parameters['K_S_ac_Me']*c[model.species.index(
-            'S_ac')]+c[model.species.index('S_ac')]*c[model.species.index('S_gas_h2')]+10**-9)*c[model.species.index('X_Me_ac')]*I12
+    v[model.reactions.index('Methanogenessis from acetate and h2')] = model.model_parameters['k_m_h2_Me_ac'] * (
+        c[model.species.index('S_gas_h2')] / (model.model_parameters['K_S_h2_Me_ac'] + c[model.species.index('S_gas_h2')] + 10**-30)
+    ) * (
+        c[model.species.index('S_ac')] / (model.model_parameters['K_S_ac_Me'] + c[model.species.index('S_ac')] + 10**-30)
+    ) * c[model.species.index('X_Me_ac')] * I12
 
-    v[model.reactions.index('Methanogenessis from CO2 and h2')] = model.model_parameters['k_m_h2_Me_CO2']*c[model.species.index('S_gas_h2')]*c[model.species.index('S_gas_co2')] / \
-        (model.model_parameters['K_S_h2_Me_CO2']*c[model.species.index('S_gas_h2')]+model.model_parameters['K_S_CO2_Me']*c[model.species.index(
-            'S_gas_co2')]+c[model.species.index('S_gas_co2')]*c[model.species.index('S_gas_h2')]+10**-9)*c[model.species.index('X_Me_CO2')]*I12
+    v[model.reactions.index('Methanogenessis from CO2 and h2')] = model.model_parameters['k_m_h2_Me_CO2'] * (
+        c[model.species.index('S_gas_h2')] / (model.model_parameters['K_S_h2_Me_CO2'] + c[model.species.index('S_gas_h2')] + 10**-30)
+    ) * (
+        c[model.species.index('S_gas_co2')] / (model.model_parameters['K_S_CO2_Me'] + c[model.species.index('S_gas_co2')] + 10**-30)
+    ) * c[model.species.index('X_Me_CO2')] * I12
 
 
     v[model.reactions.index('Uptake of ethanol')] = model.model_parameters['k_m_et']*c[model.species.index('S_et')] / \
@@ -1450,9 +1480,9 @@ def e_adm_ode_sys(t: float, c: np.ndarray, model: Model)-> np.ndarray:
     
     q_gas = max(0, (model.model_parameters['k_p'] * (P_gas - model.base_parameters['P_atm'])))
     
-    v[model.reactions.index('Gas Transfer H2')] = max(0,model.model_parameters['k_L_a'] * (c[model.species.index('S_h2')] - 16 *model.model_parameters['K_H_h2'] * p_gas_h2))
-    v[model.reactions.index('Gas Transfer CH4')] = max(0,model.model_parameters['k_L_a'] * (c[model.species.index('S_ch4')] - 64 * model.model_parameters['K_H_ch4'] * p_gas_ch4))
-    v[model.reactions.index('Gas Transfer CO2')] = max(0,model.model_parameters['k_L_a'] * (c[model.species.index('S_co2')] - model.model_parameters['K_H_co2'] * p_gas_co2))
+    v[model.reactions.index('Gas Transfer H2')] = model.model_parameters['k_L_a'] * (c[model.species.index('S_h2')] - 16 *model.model_parameters['K_H_h2'] * p_gas_h2)
+    v[model.reactions.index('Gas Transfer CH4')] = model.model_parameters['k_L_a'] * (c[model.species.index('S_ch4')] - 64 * model.model_parameters['K_H_ch4'] * p_gas_ch4)
+    v[model.reactions.index('Gas Transfer CO2')] = model.model_parameters['k_L_a'] * (c[model.species.index('S_co2')] - model.model_parameters['K_H_co2'] * p_gas_co2)
 
     if c[model.species.index('S_IN')]<0.01:
         model.nitrogen_limited=True
@@ -1460,8 +1490,8 @@ def e_adm_ode_sys(t: float, c: np.ndarray, model: Model)-> np.ndarray:
         model.nitrogen_limited=False
         
     dCdt = np.matmul(model.s, v)
-    phi = c[model.species.index('S_cation')]+c[model.species.index('S_nh4_ion')]-c[model.species.index('S_hco3_ion')]-(c[model.species.index('S_lac_ion')] / 88) - \
-    (c[model.species.index('S_ac_ion')] / 64) - (c[model.species.index('S_pro_ion')] / 112) - (c[model.species.index('S_bu_ion')] / 160)-(c[model.species.index('S_cap_ion')] / 230) - (c[model.species.index('S_va_ion')] / 208) - c[model.species.index('S_anion')]
+    phi = c[model.species.index('S_cation')]+c[model.species.index('S_nh4_ion')]-c[model.species.index('S_hco3_ion')]-(c[model.species.index('S_lac_ion')] / 96) - \
+    (c[model.species.index('S_ac_ion')] / 64) - (c[model.species.index('S_pro_ion')] / 112) - (c[model.species.index('S_bu_ion')] / 160)-(c[model.species.index('S_cap_ion')] / 256) - (c[model.species.index('S_va_ion')] / 208) - c[model.species.index('S_anion')]
     
     if 'S_H_ion' in model.control_state.keys():
         c[model.species.index('S_H_ion')]=model.control_state['S_H_ion']
@@ -1475,6 +1505,7 @@ def e_adm_ode_sys(t: float, c: np.ndarray, model: Model)-> np.ndarray:
     dCdt[[model.species.index('S_H_ion'), model.species.index('S_co2'), model.species.index('S_nh4_ion')], 0] = 0
     
     if model.switch == "DAE":
+        dCdt[model.species.index('S_h2')] = 0
         dCdt[model.species.index('S_va_ion'):model.species.index('S_co2')] = 0
         dCdt[model.species.index('S_nh3')] = 0
         c[model.species.index('S_va_ion')]=model.model_parameters['K_a_va']/(model.model_parameters['K_a_va']+c[model.species.index('S_H_ion')])*c[model.species.index('S_va')]

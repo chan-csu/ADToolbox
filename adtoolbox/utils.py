@@ -30,16 +30,18 @@ class Sequence_Toolkit:
             print('Type not recognized')
 
     def mutate_random(self, seq, number_of_mutations=10):
+        if not seq:
+            return seq
         if self.type == 'Protein':
+            seq = list(seq)
             for i in range(number_of_mutations):
-                seq = list(seq)
-                seq[random.randint(0, len(seq))] = random.choice(self.aa_list)
+                seq[random.randint(0, len(seq) - 1)] = random.choice(self.aa_list)
             return ''.join(seq)
 
         elif self.type == 'DNA':
+            seq = list(seq)
             for i in range(number_of_mutations):
-                seq = list(seq)
-                seq[random.randint(0, len(seq))] = random.choice(self.n_list)
+                seq[random.randint(0, len(seq) - 1)] = random.choice(self.n_list)
             return ''.join(seq)
 
 
@@ -271,7 +273,7 @@ def index_mmseqs_db(mmseqs_db:str,container:str="None",save:Union[str,None]=None
     mmseqs_db=os.path.abspath(mmseqs_db)
     bashscript = f"mmseqs createindex {mmseqs_db} {mmseqs_db}"
     db_name_path=pathlib.Path(mmseqs_db)
-    if container != "None":
+    if container == "None":
         pass
     
     elif container in {"singularity", "apptainer"}:

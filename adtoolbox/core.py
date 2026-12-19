@@ -755,23 +755,30 @@ class Metabolite:
 
         """
         if self.data['formula'] and self.data['mass']:
-            contents = {}
-            atoms = ["H", "C", "O"]
-            mw = self.data['mass']+add_h*1+add_c*12+add_o*16
-            for atom in atoms:
-                pattern = atom + r'\d*'
-                if re.search(pattern, self.data['formula']):
-                    if len(re.search(pattern, self.data['formula']).group()[1:]) == 0:
-                        contents[atom] = 1
-                    else:
-                        contents[atom] = int(
-                            re.search(pattern, self.data['formula']).group()[1:])
-                else:
-                    contents[atom] = 0
-            contents['H']+=add_h
-            contents['C']+=add_c
-            contents['O']+=add_o
-            cod_conv=1/mw*(contents['H']+4*contents['C']-2*contents['O'])/4*32
+            formula = self.data['formula']
+            while '(' in formula:
+                expanded = re.sub(
+                    r'\(([^()]+)\)(\d*)',
+                    lambda m: m.group(1) * (int(m.group(2)) if m.group(2) else 1),
+                    formula,
+                )
+                if expanded == formula:
+                    break
+                formula = expanded
+            contents = {"H": 0, "C": 0, "O": 0}
+            oxidation_extra = 0
+            extra_valences = {"Ca": 2, "Mg": 2, "Na": 1, "K": 1}
+            mw = self.data['mass'] + add_h * 1 + add_c * 12 + add_o * 16
+            for atom, count_str in re.findall(r'([A-Z][a-z]*)(\d*)', formula):
+                count = int(count_str) if count_str else 1
+                if atom in contents:
+                    contents[atom] += count
+                elif atom in extra_valences:
+                    oxidation_extra += extra_valences[atom] * count
+            contents['H'] += add_h
+            contents['C'] += add_c
+            contents['O'] += add_o
+            cod_conv = 1 / mw * (contents['H'] + 4 * contents['C'] - 2 * contents['O'] + oxidation_extra) / 4 * 32
             return cod_conv
 
         else:
