@@ -78,22 +78,31 @@ def calculate_dist(df:pl.DataFrame,feature_axis:int=1,threads:int=8)->pl.DataFra
 
 def scaler(df:pl.DataFrame,feature_axis:int=1,inplace:bool=False)->pl.DataFrame|None:
     """
-    This function scales the vectors in a dataframe to have unit norm.
+    This function scales the vectors in a dataframe to unit L1 sum norm (row proportions summing to 1).
     Args:
-        df (pd.DataFrame): the dataframe containing the vectors
+        df (pl.DataFrame): the dataframe containing the vectors
         feature_axis (int): the axis of the dataframe that contains the vectors
         inplace (bool): whether to scale the vectors in place
     Returns:
-        (pd.DataFrame|None): the scaled dataframe; if inplace is True, returns None
+        (pl.DataFrame|None): the scaled dataframe; if inplace is True, returns None
     """
-    if feature_axis==0:
-        df=df.transpose(include_header=True, header_name="name")
+    orig_df = df
+    if feature_axis == 0:
+        df = df.transpose(include_header=True, header_name="name")
     columns = df.columns
     scaled_rows = []
     for row in df.select(pl.all().cast(pl.Float64, strict=False).fill_null(0.0)).to_dicts():
         total = sum(row.values())
         scaled_rows.append({key: (value / total if total else 0.0) for key, value in row.items()})
+    result = pl.DataFrame(scaled_rows, schema={column: pl.Float64 for column in columns})
     if inplace:
+        if feature_axis == 0:
+            data = result.drop("name").transpose(column_names=orig_df.columns)
+            for idx, column in enumerate(orig_df.columns):
+                orig_df.replace_column(idx, data.get_column(column))
+        else:
+            for idx, column in enumerate(orig_df.columns):
+                orig_df.replace_column(idx, result.get_column(column))
         return None
-    return pl.DataFrame(scaled_rows, schema={column: pl.Float64 for column in columns})
+    return result
     

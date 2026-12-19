@@ -797,5 +797,5 @@ def calculate_fit_stats(model: adm.Model, data: Iterable[core.Experiment]) -> Va
     total_sum = np.sum(np.square(observed - np.mean(observed)))
     return Validation(
         r_squared=1 - (residual_sum / total_sum),
-        rmse=np.sqrt(residual_sum),
+        rmse=np.sqrt(residual_sum / len(observed)),
     )
